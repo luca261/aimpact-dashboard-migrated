@@ -27,20 +27,33 @@ import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
 import { Button } from "./ui/button";
 
-const menuItems = [
+interface MenuItem {
+  label: string;
+  path: string;
+  adminOnly?: boolean;
+}
+
+const allMenuItems: MenuItem[] = [
   { label: "Dashboard", path: "/" },
   { label: "Campaigns", path: "/campaigns" },
   { label: "Content", path: "/content" },
-  { label: "GEO/AGEO Checker", path: "/geo-checker" },
-  { label: "Ad Studio", path: "/ad-studio" },
-  { label: "Social Hub", path: "/social-hub" },
+  { label: "GEO/AGEO Checker", path: "/geo-checker", adminOnly: true },
+  { label: "Ad Studio", path: "/ad-studio", adminOnly: true },
+  { label: "Social Hub", path: "/social-hub", adminOnly: true },
   { label: "Analytics", path: "/analytics" },
-  { label: "Workflows", path: "/workflows" },
+  { label: "Workflows", path: "/workflows", adminOnly: true },
   { label: "AI Tools", path: "/ai-tools" },
-  { label: "Agent Status", path: "/agent-status" },
-  { label: "Error Centre", path: "/error-centre" },
+  { label: "Agent Status", path: "/agent-status", adminOnly: true },
+  { label: "Error Centre", path: "/error-centre", adminOnly: true },
   { label: "Settings", path: "/settings" },
+  { label: "Onboarding", path: "/onboarding" },
+  { label: "Client Report", path: "/client-report" },
 ];
+
+function getMenuItems(role: string | undefined): MenuItem[] {
+  if (role === "admin") return allMenuItems;
+  return allMenuItems.filter(item => !item.adminOnly);
+}
 
 const SIDEBAR_WIDTH_KEY = "sidebar-width";
 const DEFAULT_WIDTH = 260;
@@ -71,25 +84,25 @@ export default function DashboardLayout({
       <div className="flex items-center justify-center min-h-screen aurora-glow">
         <div className="flex flex-col items-center gap-8 p-8 max-w-md w-full">
           <div className="flex flex-col items-center gap-4">
-            <h1 className="text-3xl font-bold tracking-tight text-center" style={{ color: '#FFD700' }}>
+            <h1 className="text-4xl font-bold tracking-tight text-center" style={{ color: '#FFD700' }}>
               AiMPACT
             </h1>
-            <p className="text-xs tracking-[0.3em] uppercase text-muted-foreground">
+            <p className="text-xs tracking-[0.3em] uppercase" style={{ color: '#8888A8' }}>
               Heart. Purpose. Growth.
             </p>
           </div>
           <div className="flex flex-col items-center gap-6">
-            <h2 className="text-xl font-semibold tracking-tight text-center text-foreground">
+            <h2 className="text-xl font-semibold tracking-tight text-center" style={{ color: '#E8E8F0' }}>
               Sign in to continue
             </h2>
-            <p className="text-sm text-muted-foreground text-center max-w-sm">
+            <p className="text-sm text-center" style={{ color: '#8888A8' }}>
               Access the AiMPACT Agentic AI SEO-GEO Amplifier dashboard.
             </p>
           </div>
           <Button
             onClick={() => { window.location.href = getLoginUrl(); }}
             size="lg"
-            className="w-full btn-magenta shadow-lg hover:shadow-xl transition-all"
+            className="w-full btn-magenta shadow-lg hover:shadow-xl transition-all text-white font-semibold"
           >
             Sign in
           </Button>
@@ -126,6 +139,7 @@ function DashboardLayoutContent({
   const isCollapsed = state === "collapsed";
   const [isResizing, setIsResizing] = useState(false);
   const sidebarRef = useRef<HTMLDivElement>(null);
+  const menuItems = getMenuItems(user?.role);
   const activeMenuItem = menuItems.find(item => item.path === location);
   const isMobile = useIsMobile();
 
@@ -156,29 +170,34 @@ function DashboardLayoutContent({
   }, [isResizing, setSidebarWidth]);
 
   return (
-    <>
-      <div className="relative" ref={sidebarRef}>
-        <Sidebar collapsible="icon" className="border-r-0" disableTransition={isResizing}>
-          <SidebarHeader className="h-16 justify-center">
+    <div className="aurora-bg min-h-screen w-full flex">
+      <div className="relative" ref={sidebarRef} style={{ zIndex: 10 }}>
+        <Sidebar collapsible="icon" className="border-r border-white/[0.06]" disableTransition={isResizing}>
+          <SidebarHeader className="h-16 justify-center" style={{ background: '#080810' }}>
             <div className="flex items-center gap-3 px-2 transition-all w-full">
               <button
                 onClick={toggleSidebar}
-                className="h-8 w-8 flex items-center justify-center hover:bg-accent rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring shrink-0"
+                className="h-8 w-8 flex items-center justify-center hover:bg-white/5 rounded-lg transition-colors focus:outline-none shrink-0"
                 aria-label="Toggle navigation"
               >
-                <PanelLeft className="h-4 w-4 text-muted-foreground" />
+                <PanelLeft className="h-4 w-4" style={{ color: '#8888A8' }} />
               </button>
               {!isCollapsed ? (
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="font-bold tracking-tight truncate" style={{ color: '#FFD700' }}>
+                  <span className="font-bold text-lg tracking-tight truncate" style={{ color: '#FFD700' }}>
                     AiMPACT
                   </span>
+                  {user?.role === "admin" && (
+                    <span className="text-[10px] font-medium px-1.5 py-0.5 rounded badge-magenta">
+                      Admin
+                    </span>
+                  )}
                 </div>
               ) : null}
             </div>
           </SidebarHeader>
 
-          <SidebarContent className="gap-0">
+          <SidebarContent className="gap-0" style={{ background: '#080810' }}>
             <SidebarMenu className="px-2 py-1">
               {menuItems.map(item => {
                 const isActive = location === item.path;
@@ -188,7 +207,11 @@ function DashboardLayoutContent({
                       isActive={isActive}
                       onClick={() => setLocation(item.path)}
                       tooltip={item.label}
-                      className={`h-9 transition-all font-normal text-sm ${isActive ? "font-medium" : ""}`}
+                      className={`h-9 transition-all font-normal text-sm rounded-lg ${
+                        isActive
+                          ? "sidebar-item-active font-medium"
+                          : "text-[#8888A8] hover:text-[#E8E8F0] hover:bg-white/[0.04]"
+                      }`}
                     >
                       <span>{item.label}</span>
                     </SidebarMenuButton>
@@ -198,29 +221,29 @@ function DashboardLayoutContent({
             </SidebarMenu>
           </SidebarContent>
 
-          <SidebarFooter className="p-3">
+          <SidebarFooter className="p-3" style={{ background: '#080810' }}>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="flex items-center gap-3 rounded-lg px-1 py-1 hover:bg-accent/50 transition-colors w-full text-left group-data-[collapsible=icon]:justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                  <Avatar className="h-9 w-9 border shrink-0">
-                    <AvatarFallback className="text-xs font-medium bg-secondary text-secondary-foreground">
+                <button className="flex items-center gap-3 rounded-lg px-1 py-1 hover:bg-white/5 transition-colors w-full text-left group-data-[collapsible=icon]:justify-center focus:outline-none">
+                  <Avatar className="h-9 w-9 shrink-0" style={{ border: '1px solid rgba(0, 229, 255, 0.2)' }}>
+                    <AvatarFallback className="text-xs font-medium" style={{ background: '#151A2E', color: '#00E5FF' }}>
                       {user?.name?.charAt(0).toUpperCase() || "U"}
                     </AvatarFallback>
                   </Avatar>
                   <div className="flex-1 min-w-0 group-data-[collapsible=icon]:hidden">
-                    <p className="text-sm font-medium truncate leading-none">
+                    <p className="text-sm font-medium truncate leading-none" style={{ color: '#E8E8F0' }}>
                       {user?.name || "-"}
                     </p>
-                    <p className="text-xs text-muted-foreground truncate mt-1.5">
+                    <p className="text-xs truncate mt-1.5" style={{ color: '#8888A8' }}>
                       {user?.email || "-"}
                     </p>
                   </div>
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuContent align="end" className="w-48" style={{ background: '#0F1629', border: '1px solid rgba(255,255,255,0.06)' }}>
                 <DropdownMenuItem
                   onClick={logout}
-                  className="cursor-pointer text-destructive focus:text-destructive"
+                  className="cursor-pointer text-red-400 focus:text-red-400 focus:bg-red-500/10"
                 >
                   <LogOut className="mr-2 h-4 w-4" />
                   <span>Sign out</span>
@@ -230,19 +253,19 @@ function DashboardLayoutContent({
           </SidebarFooter>
         </Sidebar>
         <div
-          className={`absolute top-0 right-0 w-1 h-full cursor-col-resize hover:bg-primary/20 transition-colors ${isCollapsed ? "hidden" : ""}`}
+          className={`absolute top-0 right-0 w-1 h-full cursor-col-resize hover:bg-cyan-500/20 transition-colors ${isCollapsed ? "hidden" : ""}`}
           onMouseDown={() => { if (isCollapsed) return; setIsResizing(true); }}
           style={{ zIndex: 50 }}
         />
       </div>
 
-      <SidebarInset>
+      <SidebarInset className="relative z-[1]">
         {isMobile && (
-          <div className="flex border-b h-14 items-center justify-between bg-background/95 px-2 backdrop-blur supports-[backdrop-filter]:backdrop-blur sticky top-0 z-40">
+          <div className="flex h-14 items-center justify-between px-2 backdrop-blur-md sticky top-0 z-40" style={{ background: 'rgba(11,11,20,0.9)', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
             <div className="flex items-center gap-2">
-              <SidebarTrigger className="h-9 w-9 rounded-lg bg-background" />
+              <SidebarTrigger className="h-9 w-9 rounded-lg" />
               <div className="flex items-center gap-3">
-                <span className="tracking-tight text-foreground font-medium">
+                <span className="tracking-tight font-medium" style={{ color: '#E8E8F0' }}>
                   {activeMenuItem?.label ?? "AiMPACT"}
                 </span>
               </div>
@@ -251,6 +274,6 @@ function DashboardLayoutContent({
         )}
         <main className="flex-1 p-4 lg:p-6">{children}</main>
       </SidebarInset>
-    </>
+    </div>
   );
 }

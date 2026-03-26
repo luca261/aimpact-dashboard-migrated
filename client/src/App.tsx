@@ -17,6 +17,8 @@ import AITools from "./pages/AITools";
 import AgentStatus from "./pages/AgentStatus";
 import ErrorCentre from "./pages/ErrorCentre";
 import Settings from "./pages/Settings";
+import Onboarding from "./pages/Onboarding";
+import ClientReport from "./pages/ClientReport";
 
 function Router() {
   return (
@@ -34,6 +36,8 @@ function Router() {
         <Route path="/agent-status" component={AgentStatus} />
         <Route path="/error-centre" component={ErrorCentre} />
         <Route path="/settings" component={Settings} />
+        <Route path="/onboarding" component={Onboarding} />
+        <Route path="/client-report" component={ClientReport} />
         <Route component={NotFound} />
       </Switch>
     </DashboardLayout>

@@ -1,220 +1,248 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useMemo } from "react";
+import { useState } from "react";
 import {
   ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip,
-  BarChart, Bar, FunnelChart, Funnel, LabelList, Cell,
-  LineChart, Line,
+  BarChart, Bar, Cell,
 } from "recharts";
 
 const GOLD = "#FFD700";
 const CYAN = "#00E5FF";
 const MAGENTA = "#E91E8D";
 
-const trafficTrends = [
-  { month: "Oct", organic: 3200, paid: 1800, direct: 900, referral: 600 },
-  { month: "Nov", organic: 3800, paid: 2100, direct: 1100, referral: 700 },
-  { month: "Dec", organic: 3500, paid: 1900, direct: 1000, referral: 650 },
-  { month: "Jan", organic: 4200, paid: 2400, direct: 1300, referral: 800 },
-  { month: "Feb", organic: 4800, paid: 2600, direct: 1400, referral: 900 },
-  { month: "Mar", organic: 5400, paid: 2900, direct: 1600, referral: 1050 },
+const trafficData = [
+  { month: "Jan", traffic: 2400 },
+  { month: "Feb", traffic: 3200 },
+  { month: "Mar", traffic: 4100 },
+  { month: "Apr", traffic: 5200 },
+  { month: "May", traffic: 6800 },
+  { month: "Jun", traffic: 7400 },
+  { month: "Jul", traffic: 8900 },
+  { month: "Aug", traffic: 10200 },
+  { month: "Sep", traffic: 11800 },
+  { month: "Oct", traffic: 13400 },
+  { month: "Nov", traffic: 15100 },
+  { month: "Dec", traffic: 17200 },
 ];
 
-const keywordData = [
-  { keyword: "agentic AI consulting", position: 3, change: 2, volume: 1200, difficulty: 45 },
-  { keyword: "AI SEO services", position: 7, change: -1, volume: 2400, difficulty: 62 },
-  { keyword: "GEO optimization", position: 1, change: 0, volume: 880, difficulty: 38 },
-  { keyword: "AI growth agency", position: 5, change: 3, volume: 1600, difficulty: 51 },
-  { keyword: "marketing automation AI", position: 12, change: 5, volume: 3200, difficulty: 71 },
-  { keyword: "E-E-A-T optimization", position: 4, change: 1, volume: 720, difficulty: 33 },
-  { keyword: "voice search optimization", position: 8, change: -2, volume: 1900, difficulty: 55 },
-  { keyword: "content score radar", position: 2, change: 4, volume: 340, difficulty: 22 },
+const citationData = [
+  { engine: "Google AI Overviews", citations: 142, color: CYAN },
+  { engine: "ChatGPT", citations: 98, color: MAGENTA },
+  { engine: "Bing Chat", citations: 67, color: GOLD },
+  { engine: "Claude", citations: 54, color: "#7C3AED" },
+  { engine: "Perplexity", citations: 89, color: "#10B981" },
 ];
 
-const funnelData = [
-  { name: "Visitors", value: 12400, fill: GOLD },
-  { name: "Engaged", value: 6800, fill: CYAN },
-  { name: "Leads", value: 2400, fill: MAGENTA },
-  { name: "Qualified", value: 840, fill: "#8B5CF6" },
-  { name: "Converted", value: 320, fill: "#10B981" },
-];
+function AIVisibilityGauge({ score }: { score: number }) {
+  const radius = 64;
+  const circumference = 2 * Math.PI * radius;
+  const progress = (score / 100) * circumference;
+  const dashOffset = circumference - progress;
 
-const roiData = [
-  { month: "Oct", spend: 4200, revenue: 8400, roi: 100 },
-  { month: "Nov", spend: 4800, revenue: 10200, roi: 112 },
-  { month: "Dec", spend: 4500, revenue: 9800, roi: 118 },
-  { month: "Jan", spend: 5200, revenue: 12400, roi: 138 },
-  { month: "Feb", spend: 5600, revenue: 14200, roi: 154 },
-  { month: "Mar", spend: 6100, revenue: 16800, roi: 175 },
-];
-
-export default function Analytics() {
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight" style={{ color: GOLD }}>Analytics</h1>
-        <p className="text-muted-foreground text-sm mt-1">Performance insights across all channels</p>
+    <div className="relative flex items-center justify-center" style={{ width: 160, height: 160 }}>
+      <svg width="160" height="160" viewBox="0 0 160 160" className="score-ring" style={{ '--ring-color': MAGENTA } as React.CSSProperties}>
+        <circle cx="80" cy="80" r={radius} fill="none" stroke="rgba(233,30,141,0.1)" strokeWidth="10" />
+        <circle
+          cx="80" cy="80" r={radius} fill="none"
+          stroke="url(#gaugeGradientAnalytics)" strokeWidth="10"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={dashOffset}
+          transform="rotate(-90 80 80)"
+          style={{ transition: 'stroke-dashoffset 1s ease-in-out' }}
+        />
+        <defs>
+          <linearGradient id="gaugeGradientAnalytics" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor={MAGENTA} />
+            <stop offset="100%" stopColor={CYAN} />
+          </linearGradient>
+        </defs>
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="text-4xl font-bold" style={{ color: MAGENTA }}>{score}</span>
+        <span className="text-xs uppercase tracking-wider mt-1" style={{ color: '#8888A8' }}>out of 100</span>
       </div>
-
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <SummaryCard title="Total Traffic" value="11,950" change="+18.4%" color={GOLD} />
-        <SummaryCard title="Organic Growth" value="+12.5%" change="vs last month" color={CYAN} />
-        <SummaryCard title="Conversion Rate" value="2.58%" change="+0.3pp" color={MAGENTA} />
-        <SummaryCard title="ROI" value="175%" change="+21pp" color="#10B981" />
-      </div>
-
-      <Tabs defaultValue="traffic">
-        <TabsList className="bg-secondary/50">
-          <TabsTrigger value="traffic">Traffic Trends</TabsTrigger>
-          <TabsTrigger value="keywords">Keyword Rankings</TabsTrigger>
-          <TabsTrigger value="funnel">Conversion Funnel</TabsTrigger>
-          <TabsTrigger value="roi">ROI</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="traffic" className="mt-4">
-          <Card className="bg-card border-border/50">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">6-Month Traffic Trends</CardTitle>
-            </CardHeader>
-            <CardContent className="h-80">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={trafficTrends}>
-                  <defs>
-                    <linearGradient id="gradOrganic" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor={GOLD} stopOpacity={0.3} />
-                      <stop offset="95%" stopColor={GOLD} stopOpacity={0} />
-                    </linearGradient>
-                    <linearGradient id="gradPaid" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor={CYAN} stopOpacity={0.3} />
-                      <stop offset="95%" stopColor={CYAN} stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <XAxis dataKey="month" stroke="#666" fontSize={12} />
-                  <YAxis stroke="#666" fontSize={12} />
-                  <Tooltip contentStyle={{ background: "#1a1a2e", border: "1px solid #333", borderRadius: 8 }} />
-                  <Area type="monotone" dataKey="organic" stroke={GOLD} fill="url(#gradOrganic)" strokeWidth={2} />
-                  <Area type="monotone" dataKey="paid" stroke={CYAN} fill="url(#gradPaid)" strokeWidth={2} />
-                  <Area type="monotone" dataKey="direct" stroke={MAGENTA} fill="transparent" strokeWidth={2} />
-                  <Area type="monotone" dataKey="referral" stroke="#8B5CF6" fill="transparent" strokeWidth={1.5} strokeDasharray="4 4" />
-                </AreaChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="keywords" className="mt-4">
-          <Card className="bg-card border-border/50">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Keyword Rankings</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-border/30">
-                      <th className="text-left p-3 text-muted-foreground font-medium">Keyword</th>
-                      <th className="text-center p-3 text-muted-foreground font-medium">Position</th>
-                      <th className="text-center p-3 text-muted-foreground font-medium">Change</th>
-                      <th className="text-center p-3 text-muted-foreground font-medium">Volume</th>
-                      <th className="text-center p-3 text-muted-foreground font-medium">Difficulty</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {keywordData.map((kw, i) => (
-                      <tr key={i} className="border-b border-border/10 hover:bg-secondary/20 transition-colors">
-                        <td className="p-3 font-medium">{kw.keyword}</td>
-                        <td className="p-3 text-center">
-                          <span className="font-mono font-bold" style={{ color: kw.position <= 3 ? "#10B981" : kw.position <= 10 ? GOLD : "#F59E0B" }}>
-                            #{kw.position}
-                          </span>
-                        </td>
-                        <td className="p-3 text-center">
-                          <span className={kw.change > 0 ? "text-emerald-400" : kw.change < 0 ? "text-red-400" : "text-muted-foreground"}>
-                            {kw.change > 0 ? `+${kw.change}` : kw.change === 0 ? "-" : kw.change}
-                          </span>
-                        </td>
-                        <td className="p-3 text-center text-muted-foreground">{kw.volume.toLocaleString()}</td>
-                        <td className="p-3 text-center">
-                          <div className="flex items-center justify-center gap-2">
-                            <div className="w-12 h-1.5 bg-secondary rounded-full overflow-hidden">
-                              <div className="h-full rounded-full" style={{ width: `${kw.difficulty}%`, background: kw.difficulty > 60 ? "#EF4444" : kw.difficulty > 40 ? "#F59E0B" : "#10B981" }} />
-                            </div>
-                            <span className="text-xs font-mono">{kw.difficulty}</span>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="funnel" className="mt-4">
-          <Card className="bg-card border-border/50">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Conversion Funnel</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                {funnelData.map((stage, i) => {
-                  const widthPct = (stage.value / funnelData[0].value) * 100;
-                  return (
-                    <div key={stage.name} className="flex items-center gap-4">
-                      <span className="w-20 text-sm text-right text-muted-foreground shrink-0">{stage.name}</span>
-                      <div className="flex-1 h-10 relative">
-                        <div className="h-full rounded-r-lg transition-all" style={{ width: `${widthPct}%`, background: `${stage.fill}30`, borderLeft: `3px solid ${stage.fill}` }}>
-                          <div className="flex items-center h-full px-3">
-                            <span className="text-sm font-bold" style={{ color: stage.fill }}>{stage.value.toLocaleString()}</span>
-                          </div>
-                        </div>
-                      </div>
-                      {i > 0 && (
-                        <span className="text-xs text-muted-foreground w-16 text-right shrink-0">
-                          {((stage.value / funnelData[i - 1].value) * 100).toFixed(1)}%
-                        </span>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="roi" className="mt-4">
-          <Card className="bg-card border-border/50">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">ROI Tracking</CardTitle>
-            </CardHeader>
-            <CardContent className="h-80">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={roiData}>
-                  <XAxis dataKey="month" stroke="#666" fontSize={12} />
-                  <YAxis stroke="#666" fontSize={12} />
-                  <Tooltip contentStyle={{ background: "#1a1a2e", border: "1px solid #333", borderRadius: 8 }} />
-                  <Bar dataKey="spend" fill={MAGENTA} radius={[4, 4, 0, 0]} name="Spend ($)" />
-                  <Bar dataKey="revenue" fill={GOLD} radius={[4, 4, 0, 0]} name="Revenue ($)" />
-                </BarChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
     </div>
   );
 }
 
-function SummaryCard({ title, value, change, color }: { title: string; value: string; change: string; color: string }) {
+function ROICalculator() {
+  const [agencyCost, setAgencyCost] = useState(8000);
+  const [aimpactCost, setAimpactCost] = useState(2500);
+
+  const annualSavings = (agencyCost - aimpactCost) * 12;
+  const savingsPercent = agencyCost > 0 ? Math.round(((agencyCost - aimpactCost) / agencyCost) * 100) : 0;
+  const paybackDays = aimpactCost > 0 && agencyCost > aimpactCost ? Math.round((aimpactCost / ((agencyCost - aimpactCost))) * 30) : 0;
+
   return (
-    <Card className="bg-card border-border/50 card-glow">
-      <CardContent className="pt-5 pb-4">
-        <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{title}</p>
-        <p className="text-2xl font-bold mt-1" style={{ color }}>{value}</p>
-        <p className="text-xs text-muted-foreground mt-1">{change}</p>
-      </CardContent>
-    </Card>
+    <div className="space-y-5">
+      <div>
+        <label className="text-xs font-medium uppercase tracking-wider block mb-2" style={{ color: '#8888A8' }}>
+          Traditional Agency Cost (monthly)
+        </label>
+        <div className="relative">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm" style={{ color: '#8888A8' }}>$</span>
+          <input
+            type="number"
+            value={agencyCost}
+            onChange={e => setAgencyCost(Number(e.target.value))}
+            className="w-full rounded-lg px-8 py-2.5 text-sm font-medium focus:outline-none focus:ring-1"
+            style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', color: '#E8E8F0', outlineColor: CYAN }}
+          />
+        </div>
+      </div>
+      <div>
+        <label className="text-xs font-medium uppercase tracking-wider block mb-2" style={{ color: '#8888A8' }}>
+          AiMPACT Cost (monthly)
+        </label>
+        <div className="relative">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm" style={{ color: '#8888A8' }}>$</span>
+          <input
+            type="number"
+            value={aimpactCost}
+            onChange={e => setAimpactCost(Number(e.target.value))}
+            className="w-full rounded-lg px-8 py-2.5 text-sm font-medium focus:outline-none focus:ring-1"
+            style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', color: '#E8E8F0', outlineColor: CYAN }}
+          />
+        </div>
+      </div>
+      <div className="grid grid-cols-3 gap-3 pt-2">
+        <div className="text-center p-3 rounded-lg" style={{ background: 'rgba(0,229,255,0.05)', border: '1px solid rgba(0,229,255,0.1)' }}>
+          <p className="text-lg font-bold" style={{ color: CYAN }}>${annualSavings.toLocaleString()}</p>
+          <p className="text-[10px] uppercase tracking-wider mt-1" style={{ color: '#8888A8' }}>Annual Savings</p>
+        </div>
+        <div className="text-center p-3 rounded-lg" style={{ background: 'rgba(233,30,141,0.05)', border: '1px solid rgba(233,30,141,0.1)' }}>
+          <p className="text-lg font-bold" style={{ color: MAGENTA }}>{savingsPercent}%</p>
+          <p className="text-[10px] uppercase tracking-wider mt-1" style={{ color: '#8888A8' }}>Cost Reduction</p>
+        </div>
+        <div className="text-center p-3 rounded-lg" style={{ background: 'rgba(255,215,0,0.05)', border: '1px solid rgba(255,215,0,0.1)' }}>
+          <p className="text-lg font-bold" style={{ color: GOLD }}>{paybackDays}d</p>
+          <p className="text-[10px] uppercase tracking-wider mt-1" style={{ color: '#8888A8' }}>Payback Period</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function Analytics() {
+  const [activeTab, setActiveTab] = useState<"traffic" | "citations" | "roi">("traffic");
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight" style={{ color: GOLD }}>Analytics</h1>
+        <p className="text-sm mt-1" style={{ color: '#8888A8' }}>Performance insights and AI visibility tracking</p>
+      </div>
+
+      {/* Stat Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="stat-card" style={{ '--stat-accent': CYAN } as React.CSSProperties}>
+          <p className="text-xs font-medium uppercase tracking-wider" style={{ color: '#8888A8' }}>Organic Traffic</p>
+          <p className="text-2xl font-bold mt-2" style={{ color: CYAN }}>+127%</p>
+          <p className="text-xs mt-1" style={{ color: '#8888A8' }}>Year over year</p>
+        </div>
+        <div className="stat-card flex items-center gap-3" style={{ '--stat-accent': MAGENTA } as React.CSSProperties}>
+          <AIVisibilityGauge score={73} />
+        </div>
+        <div className="stat-card" style={{ '--stat-accent': GOLD } as React.CSSProperties}>
+          <p className="text-xs font-medium uppercase tracking-wider" style={{ color: '#8888A8' }}>Content ROI</p>
+          <p className="text-2xl font-bold mt-2" style={{ color: GOLD }}>312%</p>
+          <p className="text-xs mt-1" style={{ color: '#8888A8' }}>Return on content investment</p>
+        </div>
+        <div className="stat-card" style={{ '--stat-accent': '#10B981' } as React.CSSProperties}>
+          <p className="text-xs font-medium uppercase tracking-wider" style={{ color: '#8888A8' }}>Cost Savings</p>
+          <p className="text-2xl font-bold mt-2" style={{ color: '#10B981' }}>$66,000</p>
+          <p className="text-xs mt-1" style={{ color: '#8888A8' }}>Annual vs traditional agency</p>
+        </div>
+      </div>
+
+      {/* Tab Navigation */}
+      <div className="flex gap-1 p-1 rounded-lg" style={{ background: 'rgba(255,255,255,0.03)' }}>
+        {[
+          { key: "traffic" as const, label: "Organic Traffic Growth" },
+          { key: "citations" as const, label: "AI Citation Tracking" },
+          { key: "roi" as const, label: "ROI Calculator" },
+        ].map(tab => (
+          <button
+            key={tab.key}
+            onClick={() => setActiveTab(tab.key)}
+            className={`flex-1 px-4 py-2 rounded-md text-sm font-medium transition-all ${
+              activeTab === tab.key
+                ? "text-white"
+                : "hover:bg-white/[0.04]"
+            }`}
+            style={activeTab === tab.key ? { background: 'rgba(0,229,255,0.1)', color: CYAN } : { color: '#8888A8' }}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Tab Content */}
+      {activeTab === "traffic" && (
+        <div className="glass-panel p-5">
+          <h3 className="text-sm font-medium mb-4" style={{ color: '#8888A8' }}>Organic Traffic Growth (Jan - Dec)</h3>
+          <div className="h-80">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={trafficData}>
+                <defs>
+                  <linearGradient id="gradCyanAnalytics" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor={CYAN} stopOpacity={0.3} />
+                    <stop offset="95%" stopColor={CYAN} stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <XAxis dataKey="month" stroke="#555" fontSize={12} tickLine={false} axisLine={false} />
+                <YAxis stroke="#555" fontSize={12} tickLine={false} axisLine={false} />
+                <Tooltip
+                  contentStyle={{ background: '#0F1629', border: '1px solid rgba(0,229,255,0.2)', borderRadius: 8 }}
+                  labelStyle={{ color: '#E8E8F0' }}
+                />
+                <Area type="monotone" dataKey="traffic" stroke={CYAN} fill="url(#gradCyanAnalytics)" strokeWidth={2} />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      )}
+
+      {activeTab === "citations" && (
+        <div className="glass-panel p-5">
+          <h3 className="text-sm font-medium mb-4" style={{ color: '#8888A8' }}>AI Citation Tracking — Which AI engines cite your content</h3>
+          <div className="h-80">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={citationData} layout="vertical" margin={{ left: 120 }}>
+                <XAxis type="number" stroke="#555" fontSize={12} tickLine={false} axisLine={false} />
+                <YAxis type="category" dataKey="engine" stroke="#888" fontSize={12} tickLine={false} axisLine={false} width={110} />
+                <Tooltip
+                  contentStyle={{ background: '#0F1629', border: '1px solid rgba(0,229,255,0.2)', borderRadius: 8 }}
+                  labelStyle={{ color: '#E8E8F0' }}
+                />
+                <Bar dataKey="citations" radius={[0, 4, 4, 0]} barSize={28}>
+                  {citationData.map((entry, index) => (
+                    <Cell key={index} fill={entry.color} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="flex flex-wrap gap-4 mt-4">
+            {citationData.map(d => (
+              <div key={d.engine} className="flex items-center gap-2 text-xs" style={{ color: '#8888A8' }}>
+                <span className="w-2.5 h-2.5 rounded-full" style={{ background: d.color }} />
+                {d.engine}: {d.citations}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {activeTab === "roi" && (
+        <div className="glass-panel p-5 max-w-xl">
+          <h3 className="text-sm font-medium mb-4" style={{ color: '#8888A8' }}>ROI Calculator</h3>
+          <p className="text-xs mb-5" style={{ color: '#8888A8' }}>
+            Compare your traditional agency costs with AiMPACT to see your projected savings.
+          </p>
+          <ROICalculator />
+        </div>
+      )}
+    </div>
   );
 }
