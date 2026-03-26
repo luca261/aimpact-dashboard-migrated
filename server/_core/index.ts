@@ -43,6 +43,40 @@ async function startServer() {
       createContext,
     })
   );
+  // Webhook endpoints
+  app.post('/api/webhooks/n8n-error', async (req, res) => {
+    try {
+      const { createErrorLog } = await import('../db');
+      await createErrorLog({
+        source: 'n8n',
+        severity: req.body.severity || 'medium',
+        message: req.body.message || 'Unknown n8n error',
+        details: req.body,
+        workflowId: req.body.workflowId,
+      });
+      res.json({ success: true });
+    } catch (e) { res.status(500).json({ error: 'Failed to log error' }); }
+  });
+
+  app.post('/api/webhooks/make-error', async (req, res) => {
+    try {
+      const { createErrorLog } = await import('../db');
+      await createErrorLog({
+        source: 'make',
+        severity: req.body.severity || 'medium',
+        message: req.body.message || 'Unknown Make error',
+        details: req.body,
+      });
+      res.json({ success: true });
+    } catch (e) { res.status(500).json({ error: 'Failed to log error' }); }
+  });
+
+  app.post('/api/webhooks/ingest', async (req, res) => {
+    try {
+      res.json({ success: true, received: true });
+    } catch (e) { res.status(500).json({ error: 'Failed to ingest' }); }
+  });
+
   // development mode uses Vite, production mode uses static files
   if (process.env.NODE_ENV === "development") {
     await setupVite(app, server);

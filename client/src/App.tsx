@@ -4,32 +4,46 @@ import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
+import DashboardLayout from "./components/DashboardLayout";
 import Home from "./pages/Home";
+import Campaigns from "./pages/Campaigns";
+import Content from "./pages/Content";
+import GeoChecker from "./pages/GeoChecker";
+import AdStudio from "./pages/AdStudio";
+import SocialHub from "./pages/SocialHub";
+import Analytics from "./pages/Analytics";
+import Workflows from "./pages/Workflows";
+import AITools from "./pages/AITools";
+import AgentStatus from "./pages/AgentStatus";
+import ErrorCentre from "./pages/ErrorCentre";
+import Settings from "./pages/Settings";
 
 function Router() {
-  // make sure to consider if you need authentication for certain routes
   return (
-    <Switch>
-      <Route path={"/"} component={Home} />
-      <Route path={"/404"} component={NotFound} />
-      {/* Final fallback route */}
-      <Route component={NotFound} />
-    </Switch>
+    <DashboardLayout>
+      <Switch>
+        <Route path="/" component={Home} />
+        <Route path="/campaigns" component={Campaigns} />
+        <Route path="/content" component={Content} />
+        <Route path="/geo-checker" component={GeoChecker} />
+        <Route path="/ad-studio" component={AdStudio} />
+        <Route path="/social-hub" component={SocialHub} />
+        <Route path="/analytics" component={Analytics} />
+        <Route path="/workflows" component={Workflows} />
+        <Route path="/ai-tools" component={AITools} />
+        <Route path="/agent-status" component={AgentStatus} />
+        <Route path="/error-centre" component={ErrorCentre} />
+        <Route path="/settings" component={Settings} />
+        <Route component={NotFound} />
+      </Switch>
+    </DashboardLayout>
   );
 }
-
-// NOTE: About Theme
-// - First choose a default theme according to your design style (dark or light bg), than change color palette in index.css
-//   to keep consistent foreground/background color across components
-// - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
 
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider
-        defaultTheme="light"
-        // switchable
-      >
+      <ThemeProvider defaultTheme="dark">
         <TooltipProvider>
           <Toaster />
           <Router />

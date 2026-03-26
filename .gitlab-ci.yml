@@ -1,0 +1,93 @@
+image: node:22-alpine
+
+stages:
+  - install
+  - test
+  - build
+  - deploy
+
+variables:
+  PNPM_VERSION: "10.4.1"
+  NODE_ENV: "production"
+
+cache:
+  key:
+    files:
+      - pnpm-lock.yaml
+  paths:
+    - node_modules/
+    - .pnpm-store/
+
+before_script:
+  - npm install -g pnpm@${PNPM_VERSION}
+  - pnpm config set store-dir .pnpm-store
+
+install:
+  stage: install
+  script:
+    - pnpm install --frozen-lockfile
+  artifacts:
+    paths:
+      - node_modules/
+    expire_in: 1 hour
+
+test:
+  stage: test
+  needs: [install]
+  script:
+    - pnpm test
+  coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage/cobertura-coverage.xml
+
+typecheck:
+  stage: test
+  needs: [install]
+  script:
+    - pnpm check
+
+build:
+  stage: build
+  needs: [install]
+  script:
+    - pnpm build
+  artifacts:
+    paths:
+      - dist/
+      - client/dist/
+    expire_in: 1 week
+  only:
+    - main
+    - develop
+
+# Deploy to Railway (or any platform) — configure CI/CD variables in GitLab:
+# RAILWAY_TOKEN, RAILWAY_SERVICE_ID
+deploy_staging:
+  stage: deploy
+  needs: [build, test]
+  script:
+    - echo "Deploy to staging — configure RAILWAY_TOKEN and RAILWAY_SERVICE_ID in GitLab CI/CD variables"
+    # - npm install -g @railway/cli
+    # - railway up --service $RAILWAY_SERVICE_ID
+  environment:
+    name: staging
+    url: https://n8n-aimpact.up.railway.app
+  only:
+    - develop
+  when: manual
+
+deploy_production:
+  stage: deploy
+  needs: [build, test]
+  script:
+    - echo "Deploy to production — configure RAILWAY_TOKEN and RAILWAY_SERVICE_ID in GitLab CI/CD variables"
+    # - npm install -g @railway/cli
+    # - railway up --service $RAILWAY_SERVICE_ID
+  environment:
+    name: production
+  only:
+    - main
+  when: manual
